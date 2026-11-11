@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: white silhouette of the 4-blade fan. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M24,24 C19,20 19,13 24,12 C29,13 29,20 24,24 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M24,24 C28,19 35,19 36,24 C35,29 28,29 24,24 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M24,24 C29,28 29,35 24,36 C19,35 19,28 24,24 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M24,24 C20,29 13,29 12,24 C13,19 20,19 24,24 Z" />
+</vector>

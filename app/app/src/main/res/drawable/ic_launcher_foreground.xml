@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple 4-blade fan on the red background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:rotation="20">
+        <path android:fillColor="#FFFFFF" android:pathData="M54,54 C44,46 44,32 54,30 C64,32 64,46 54,54 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M54,54 C62,44 76,44 78,54 C76,64 62,64 54,54 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M54,54 C64,62 64,76 54,78 C44,76 44,62 54,54 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M54,54 C46,64 32,64 30,54 C32,44 46,44 54,54 Z" />
+    </group>
+    <path android:fillColor="#C62828" android:pathData="M54,54 m-5,0 a5,5 0,1 1,10 0 a5,5 0,1 1,-10 0" />
+</vector>

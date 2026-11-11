@@ -1,0 +1,18 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing — never commit
+*.jks
+*.keystore
+keystore.properties
+
+# Firmware secrets
+secrets.h
