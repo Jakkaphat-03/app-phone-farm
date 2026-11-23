@@ -361,24 +361,33 @@ class AlarmDeciderTest {
         assertNull("nothing left to wait for once lost", d.state.nextDeadline(now))
     }
 
-    @Test fun nextDeadline_whileDisconnected_isBrokerLostNotice() {
+    @Test fun nextDeadline_whileDisconnected_isNothing() {
         start()
         send(Event.BrokerDisconnected)
-        assertEquals(now + AlarmDecider.BROKER_LOST_MS, d.state.nextDeadline(now))
-        advance(AlarmDecider.BROKER_LOST_MS)
         assertNull(d.state.nextDeadline(now))
     }
 
     // ---------- plain notifications ----------
 
-    @Test fun brokerLostFor120s_notifiesOnce() {
+    @Test fun phoneOfflineAllNight_staysSilent() {
+        // v9: no internet on the phone → no notice, no ring, no "board lost" (we cannot know).
         start()
+        send(Event.Status(status()))
         send(Event.BrokerDisconnected)
-        advance(119_000)
-        assertTrue(notices<Notice.BrokerLost>().isEmpty())
-        advance(1_000); advance(60_000)
-        assertEquals(1, notices<Notice.BrokerLost>().size)
-        assertNull("not a full-screen alarm", ring)
+        advance(8 * 60 * 60_000)
+        assertTrue(fx.none { it is Effect.Notify })
+        assertNull(ring)
+    }
+
+    @Test fun phoneBackOnline_withActiveAlarm_ringsRightAway() {
+        start(); advance(5_000)
+        send(Event.BrokerDisconnected)
+        advance(60 * 60_000)
+        // Internet back: the board's retained active alarm arrives with the reconnect.
+        send(Event.BrokerConnected)
+        send(Event.Alarm(active("b9-1")))
+        advance(AlarmDecider.SETTLE_MS)
+        assertTrue(ring is Ring.Farm)
     }
 
     @Test fun battLowTransition_notifiesOnce() {

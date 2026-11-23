@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -71,6 +72,15 @@ object Readiness {
             )
             add(
                 Check(
+                    "background_data", "ใช้เน็ตได้ตอนอยู่เบื้องหลัง",
+                    "ถ้าโหมดประหยัดข้อมูลบล็อกแอพนี้ แอพจะไม่ได้รับการเตือนตอนปิดหน้าจอ (ไม่ได้บังคับเปิดเน็ต)",
+                    context.getSystemService(ConnectivityManager::class.java).restrictBackgroundStatus !=
+                        ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED,
+                    "อนุญาต",
+                )
+            )
+            add(
+                Check(
                     "dnd", "สิทธิ์ทะลุโหมดห้ามรบกวน",
                     "ให้การปลุกขึ้นได้แม้เปิดโหมดห้ามรบกวน",
                     nm.isNotificationPolicyAccessGranted,
@@ -117,6 +127,9 @@ object Readiness {
                 open(context, Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkgUri))
             "battery" -> open(context, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkgUri)) ||
                 open(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            "background_data" ->
+                open(context, Intent(Settings.ACTION_IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS, pkgUri)) ||
+                    openAppInfo(context)
             "dnd" -> open(context, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
             "alarm_volume" -> {
                 val audio = context.getSystemService(AudioManager::class.java)
@@ -168,6 +181,10 @@ val COLOR_OS_STEPS = listOf(
     ManualStep(
         "background", "อนุญาตกิจกรรมเบื้องหลัง",
         "หน้าข้อมูลแอพ → การใช้แบตเตอรี่ → เปิด \"อนุญาตกิจกรรมเบื้องหลัง\" (Allow background activity)",
+    ),
+    ManualStep(
+        "background_data", "อนุญาตข้อมูลเบื้องหลัง",
+        "หน้าข้อมูลแอพ → การใช้ข้อมูล (Data usage) → เปิด \"ข้อมูลเบื้องหลัง\" ทั้ง WiFi และข้อมูลมือถือ — ColorOS อาจตัดเน็ตแอพตอนปิดจอถ้าไม่เปิดข้อนี้",
     ),
     ManualStep(
         "battery_unrestricted", "ตั้งการใช้แบตเป็น \"ไม่จำกัด\"",

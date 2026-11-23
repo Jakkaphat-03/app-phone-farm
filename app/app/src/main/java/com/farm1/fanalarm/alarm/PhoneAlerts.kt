@@ -7,7 +7,6 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.farm1.fanalarm.R
-import com.farm1.fanalarm.core.alarm.AlarmDecider
 import com.farm1.fanalarm.core.alarm.DeciderState
 import com.farm1.fanalarm.core.alarm.Notice
 import com.farm1.fanalarm.core.alarm.Ring
@@ -51,10 +50,6 @@ class PhoneAlerts(private val context: Context) : Alerts {
             is Notice.BattLow -> Triple(
                 105, "แบตที่ฟาร์มอ่อน",
                 notice.batt?.let { String.format(Locale.US, "แรงดันแบต %.2f V", it) } ?: "เช็คแบตและเครื่องชาร์จ",
-            )
-            Notice.BrokerLost -> Triple(
-                106, "แอพขาดการเชื่อมต่อ",
-                "ต่อเซิร์ฟเวอร์ไม่ได้เกิน ${AlarmDecider.BROKER_LOST_MS / 60_000} นาที — เช็คอินเทอร์เน็ตของมือถือ",
             )
         }
         val open = PendingIntent.getActivity(

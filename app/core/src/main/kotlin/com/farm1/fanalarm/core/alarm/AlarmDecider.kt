@@ -23,17 +23,12 @@ class AlarmDecider(initial: DeciderState = DeciderState()) {
             Event.BrokerConnected -> s.copy(
                 connected = true,
                 connectedSince = now,
-                disconnectedSince = null,
-                brokerLostNotified = false,
                 // Retained `online` is re-delivered on subscribe; count its 60 s from that receipt.
                 online = null,
                 offlineSince = null,
             )
-            Event.BrokerDisconnected -> s.copy(
-                connected = false,
-                connectedSince = null,
-                disconnectedSince = s.disconnectedSince ?: now,
-            )
+            // v9: the phone losing its own connection is silent — no notice. Watchdog pauses (isBoardLost).
+            Event.BrokerDisconnected -> s.copy(connected = false, connectedSince = null)
             is Event.Status -> onStatus(s, event.msg, now, fx)
             is Event.Online -> onOnline(s, event.online, now, fx)
             is Event.Alarm -> onAlarm(s, event.msg, now, fx)
@@ -133,12 +128,6 @@ class AlarmDecider(initial: DeciderState = DeciderState()) {
     private fun evaluate(s0: DeciderState, now: Long, fx: MutableList<Effect>): DeciderState {
         var s = s0
 
-        val lostSince = s.disconnectedSince
-        if (!s.connected && lostSince != null && !s.brokerLostNotified && now - lostSince >= BROKER_LOST_MS) {
-            fx += Effect.Notify(Notice.BrokerLost)
-            s = s.copy(brokerLostNotified = true)
-        }
-
         if (s.boardLost == BoardLostPhase.NONE && s.isBoardLost(now)) {
             fx += Effect.History(HistoryEntry.BoardLost)
             s = s.copy(boardLost = BoardLostPhase.RINGING)
@@ -166,9 +155,6 @@ class AlarmDecider(initial: DeciderState = DeciderState()) {
         /** 5.2: retained/received "offline" for this long → board lost. */
         const val OFFLINE_TIMEOUT_MS = 60_000L
 
-        /** 5.2: the app itself disconnected from the broker this long → plain notification. */
-        const val BROKER_LOST_MS = 120_000L
-
         /** After (re)connecting, wait for the retained burst (ack may arrive after alarm) before ringing. */
         const val SETTLE_MS = 2_000L
 
@@ -180,8 +166,6 @@ class AlarmDecider(initial: DeciderState = DeciderState()) {
 data class DeciderState(
     val connected: Boolean = false,
     val connectedSince: Long? = null,
-    val disconnectedSince: Long? = null,
-    val brokerLostNotified: Boolean = false,
     val status: StatusMsg? = null,
     val statusAt: Long? = null,
     /** Last status or "online" from the board — the status watchdog counts from here. */
@@ -216,7 +200,7 @@ data class DeciderState(
     }
 
     /**
-     * The next moment a time-based rule could fire (watchdog, offline timeout, broker-lost, settle window),
+     * The next moment a time-based rule could fire (watchdog, offline timeout, settle window),
      * strictly after [now]. The app schedules a wake-up for it so the rule fires even if the CPU is asleep.
      */
     fun nextDeadline(now: Long): Long? {
@@ -229,9 +213,6 @@ data class DeciderState(
                 val off = offlineSince
                 if (online == false && off != null) candidates += off + AlarmDecider.OFFLINE_TIMEOUT_MS
             }
-        } else {
-            val lost = disconnectedSince
-            if (lost != null && !brokerLostNotified) candidates += lost + AlarmDecider.BROKER_LOST_MS
         }
         return candidates.filter { it > now }.minOrNull()
     }
@@ -282,7 +263,6 @@ sealed interface Notice {
     data class StaleEnded(val alarm: AlarmMsg) : Notice
     data object BoardBack : Notice
     data class BattLow(val batt: Double?) : Notice
-    data object BrokerLost : Notice
 }
 
 sealed interface HistoryEntry {
